@@ -1,0 +1,24 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+!examples/**/terraform.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+*.tfplan
+
+# OS / Editor
+.DS_Store
+.idea/
+.vscode/
+
+# モジュールのリポジトリなので lock ファイルはコミットしない (利用者側で生成する)
+.terraform.lock.hcl

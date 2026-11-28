@@ -1,0 +1,4 @@
+# terraform.tfvars にコピーして値を書き換える (terraform.tfvars は .gitignore で除外している)
+project_id      = "my-bq-safe-start-12345"
+billing_account = "012345-6789AB-CDEF01"
+budget_amount   = 3000
