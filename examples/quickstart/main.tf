@@ -14,9 +14,9 @@ module "bigquery_safe_start" {
   billing_account = var.billing_account
   budget_amount   = var.budget_amount
 
-  # デフォルト値: プロジェクト全体で 1 日 100 GiB、ユーザーごとに 1 日 100 GiB
-  # query_usage_per_day_gib          = 100
-  # query_usage_per_user_per_day_gib = 100
+  # デフォルト値: プロジェクト全体で 1 日 30 GiB、ユーザーごとに 1 日 30 GiB (毎日使い切っても無料枠に収まる)
+  # query_usage_per_day_gib          = 30
+  # query_usage_per_user_per_day_gib = 30
 
   # bigquery_users = ["user:teammate@example.com"]
 }

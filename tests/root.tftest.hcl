@@ -26,13 +26,13 @@ run "defaults" {
   }
 
   assert {
-    condition     = google_cloud_quotas_quota_preference.query_usage_per_day.quota_config[0].preferred_value == "102400"
-    error_message = "デフォルトの 100 GiB は 102400 MiB になるはず"
+    condition     = google_cloud_quotas_quota_preference.query_usage_per_day.quota_config[0].preferred_value == "30720"
+    error_message = "デフォルトの 30 GiB は 30720 MiB になるはず"
   }
 
   assert {
-    condition     = google_cloud_quotas_quota_preference.query_usage_per_user_per_day[0].quota_config[0].preferred_value == "102400"
-    error_message = "ユーザーごとのクォータのデフォルトも 100 GiB (102400 MiB) のはず"
+    condition     = google_cloud_quotas_quota_preference.query_usage_per_user_per_day[0].quota_config[0].preferred_value == "30720"
+    error_message = "ユーザーごとのクォータのデフォルトも 30 GiB (30720 MiB) のはず"
   }
 
   assert {

@@ -29,7 +29,7 @@ variable "billing_account" {
 variable "query_usage_per_day_gib" {
   description = "プロジェクト全体で 1 日にスキャンできるデータ量の上限 (GiB)。太平洋時間の 0 時にリセットされる。"
   type        = number
-  default     = 100
+  default     = 30
 
   validation {
     condition     = var.query_usage_per_day_gib >= 1 && floor(var.query_usage_per_day_gib) == var.query_usage_per_day_gib
@@ -40,7 +40,7 @@ variable "query_usage_per_day_gib" {
 variable "query_usage_per_user_per_day_gib" {
   description = "ユーザー (サービスアカウントを含む) ごとに、1 日にスキャンできるデータ量の上限 (GiB)。null にすると設定しない (プロジェクト全体の上限だけがかかる)。"
   type        = number
-  default     = 100
+  default     = 30
 
   validation {
     condition = (
