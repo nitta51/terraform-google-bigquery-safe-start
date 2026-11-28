@@ -79,45 +79,73 @@ gcloud services enable cloudresourcemanager.googleapis.com --project=$P
 gcloud auth application-default login
 ```
 
-### 2. quickstart をコピーする
+### 2. Terraform のコードを書く
+
+作業用のディレクトリを作り、次の 3 つのファイルを置きます。モジュールは `terraform init` のときに Terraform Registry から自動でダウンロードされるので、このリポジトリを使わずに利用できます。
 
 ```bash
-git clone https://github.com/nitta51/terraform-google-bigquery-safe-start.git
-cp -r terraform-google-bigquery-safe-start/examples/quickstart my-bigquery-infra
-cd my-bigquery-infra
+mkdir my-bigquery-infra && cd my-bigquery-infra
 ```
 
-コピーした `main.tf` の `source` を、Terraform Registry のモジュールに書き換えます。
+`main.tf`
 
 ```hcl
+terraform {
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = ">= 8.12, < 9.0"
+    }
+  }
+}
+
+# Cloud Quotas API と Billing Budgets API を ADC で呼ぶには、この 2 行が必要
+provider "google" {
+  user_project_override = true
+  billing_project       = var.project_id
+}
+
 module "bigquery_safe_start" {
   source  = "nitta51/bigquery-safe-start/google"
   version = "~> 1.0"
-  # ...
-}
 
-module "analytics" {
-  source  = "nitta51/bigquery-safe-start/google//modules/dataset"
-  version = "~> 1.0"
-  # ...
+  project_id      = var.project_id
+  billing_account = var.billing_account
+  budget_amount   = var.budget_amount
 }
 ```
 
-### 3. 変数を設定する
+Terraform を利用してデータセットを作る場合は、[Terraform でデータセットを作る](#terraform-でデータセットを作る) を参照してください。
 
-```bash
-cp terraform.tfvars.example terraform.tfvars
+`variables.tf`
+
+```hcl
+variable "project_id" {
+  type = string
+}
+
+variable "billing_account" {
+  type = string
+}
+
+variable "budget_amount" {
+  type = number
+}
 ```
+
+`terraform.tfvars`
 
 ```hcl
 project_id      = "my-bq-project-12345"
 billing_account = "XXXXXX-XXXXXX-XXXXXX"
-budget_amount   = 3000   # 1 か月の予算。通貨は請求先アカウントの通貨 (円なら円)
+budget_amount   = 3000 # 1 か月の予算。通貨は請求先アカウントの通貨 (円なら円)
 ```
 
-`terraform.tfvars` にはご自身の請求先アカウントの ID が入るので、Git にコミットしないでください (`.gitignore` で除外されています)。
+`terraform.tfvars` にはご自身の請求先アカウントの ID が入り、`terraform.tfstate` には機密情報が含まれることがあります。Git で管理する場合は、どちらも `.gitignore` に入れてください。
 
-### 4. apply する
+同じ内容のファイル一式は [examples/quickstart](examples/quickstart) にもあります (こちらはデータセットを作る例も含みます)。
+
+### 3. apply する
 
 ```bash
 terraform init
@@ -125,7 +153,7 @@ terraform plan
 terraform apply
 ```
 
-### 5. 確認する
+### 4. 確認する
 
 ```bash
 # クォータ: 30720 (MiB = 30 GiB) になっていれば OK
@@ -144,8 +172,8 @@ gcloud billing budgets list --billing-account=$BA
 ```hcl
 module "bigquery_safe_start" {
   # ...
-  query_usage_per_day_gib          = 500  # プロジェクト全体で 1 日 500 GiB
-  query_usage_per_user_per_day_gib = 100  # 1 人あたり 1 日 100 GiB
+  query_usage_per_day_gib          = 500 # プロジェクト全体で 1 日 500 GiB
+  query_usage_per_user_per_day_gib = 100 # 1 人あたり 1 日 100 GiB
 }
 ```
 
@@ -171,8 +199,8 @@ Resources exceeded during query execution: Quota exceeded for metric bigquery.go
 ```hcl
 module "bigquery_safe_start" {
   # ...
-  ai_input_tokens_per_day  = 1200000  # 1 日 120 万トークン
-  ai_output_tokens_per_day = 120000   # 1 日 12 万トークン (思考トークンを含む)
+  ai_input_tokens_per_day  = 1200000 # 1 日 120 万トークン
+  ai_output_tokens_per_day = 120000  # 1 日 12 万トークン (思考トークンを含む)
 }
 ```
 
@@ -241,7 +269,7 @@ module "bigquery_safe_start" {
 
 `roles/bigquery.jobUser` (クエリの実行) と `roles/bigquery.dataViewer` (データの閲覧) を付与します。
 
-### データセットを作る
+### Terraform でデータセットを作る
 
 ```hcl
 module "analytics" {
