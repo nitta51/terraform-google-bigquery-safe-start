@@ -75,57 +75,6 @@ jobs:
           terraform init -backend=false -input=false
           terraform validate
 
-  test-opentofu:
-    name: test (OpenTofu ${{ matrix.version }})
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        # サポートする最小バージョンと最新版
-        version: ["1.8.0", "latest"]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
-        with:
-          tofu_version: ${{ matrix.version }}
-          tofu_wrapper: false
-      - name: Pin providers to the minimum supported versions
-        # 最小バージョンのジョブでは、provider もサポートする下限のバージョンに固定する
-        if: matrix.version != 'latest'
-        run: |
-          pin() {
-            cat > "$1/ci_min_provider_override.tf" <<EOT
-          terraform {
-            required_providers {
-              google = {
-                source  = "hashicorp/google"
-                version = "$2"
-              }
-            }
-          }
-          EOT
-          }
-          pin . 8.12.0
-          pin examples/quickstart 8.12.0
-          pin modules/dataset 8.0.0
-      - name: Test root module
-        run: |
-          tofu init -backend=false -input=false
-          tofu test
-      - name: Test modules/dataset
-        working-directory: modules/dataset
-        run: |
-          tofu init -backend=false -input=false
-          tofu validate
-          tofu test
-      - name: Validate examples/quickstart
-        working-directory: examples/quickstart
-        run: |
-          # dataset の 8.0.0 の固定は単体テスト用。quickstart ではルート側の 8.12.0 と衝突するので外す
-          rm -f ../../modules/dataset/ci_min_provider_override.tf
-          tofu init -backend=false -input=false
-          tofu validate
-
   tflint:
     name: tflint
     runs-on: ubuntu-latest

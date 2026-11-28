@@ -62,7 +62,7 @@ which is set by your administrator.
 ### 0. 必要なもの
 
 - [Google Cloud CLI (gcloud)](https://cloud.google.com/sdk/docs/install)
-- [Terraform](https://developer.hashicorp.com/terraform/install) 1.7 以上 (または OpenTofu 1.8 以上)
+- [Terraform](https://developer.hashicorp.com/terraform/install) 1.7 以上
 - GCP の請求先アカウント
 
 ### 1. プロジェクトを作る
