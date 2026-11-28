@@ -14,12 +14,12 @@ module "bigquery_safe_start" {
   billing_account = var.billing_account
   budget_amount   = var.budget_amount
 
-  # デフォルト値: プロジェクト全体で 1 日 30 GiB、ユーザーごとに 1 日 30 GiB (毎日使い切っても無料枠に収まる)
+  # デフォルト値: プロジェクト全体で 1 日 30 GiB、ユーザーごとに 1 日 30 GiB (毎日使い切っても無料枠に収まる目安)
   # query_usage_per_day_gib          = 30
   # query_usage_per_user_per_day_gib = 30
 
   # AI 関数 (AI.GENERATE など) のトークンの上限。デフォルトは 0 (使えない)。使うときは README を参照
-  # ai_input_tokens_per_day  = 1200000 # デフォルトのモデルで最悪でも約 $20 / 月
+  # ai_input_tokens_per_day  = 1200000 # デフォルトのモデルで約 $20 / 月が目安
   # ai_output_tokens_per_day = 120000
 
   # bigquery_users = ["user:teammate@example.com"]

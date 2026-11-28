@@ -14,8 +14,10 @@ plugin "google" {
   source  = "github.com/terraform-linters/tflint-ruleset-google"
 }
 
-# ignore_safety_checks はカンマ区切りで複数の値を指定できる (provider のドキュメントに明記されていて、
-# E2E テストでも動作を確認済み)。このルールは単一の値しか想定していないので誤検知になる。
+# ignore_safety_checks にカンマ区切りで複数の値を指定できるのは provider v8.12.0 から。
+# tflint-ruleset-google v0.41.0 のこのルールは、それより前の provider の定義
+# (単一の値だけを受け付ける) から作られているので、無効にする。
+# provider の下限は versions.tf で >= 8.12 にしている。
 rule "google_cloud_quotas_quota_preference_invalid_ignore_safety_checks" {
   enabled = false
 }

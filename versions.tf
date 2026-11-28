@@ -4,8 +4,9 @@ terraform {
 
   required_providers {
     google = {
-      source  = "hashicorp/google"
-      version = ">= 8.0, < 9.0"
+      source = "hashicorp/google"
+      # ignore_safety_checks にカンマ区切りで複数の値を指定できるのは v8.12.0 から
+      version = ">= 8.12, < 9.0"
     }
   }
 }

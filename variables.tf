@@ -38,7 +38,7 @@ variable "query_usage_per_day_gib" {
 }
 
 variable "query_usage_per_user_per_day_gib" {
-  description = "ユーザー (サービスアカウントを含む) ごとに、1 日にスキャンできるデータ量の上限 (GiB)。null にすると設定しない (プロジェクト全体の上限だけがかかる)。"
+  description = "ユーザー (サービスアカウントを含む) ごとに、1 日にスキャンできるデータ量の上限 (GiB)。null にすると設定しない (プロジェクト全体の上限だけがかかる)。一度 apply した後に null にしても、値は元に戻らない (README の「上限を外すには」を参照)。"
   type        = number
   default     = 30
 
@@ -59,7 +59,7 @@ variable "query_usage_per_user_per_day_gib" {
 #------------------------------------------------------------------------------
 
 variable "ai_input_tokens_per_day" {
-  description = "プロジェクト全体で 1 日に AI 関数が使える入力トークン数の上限。0 にすると AI 関数を使えなくなる。null にすると設定しない (Google のデフォルトの 2,000 億トークンのまま)。数百万トークンより小さい値は、正確には効かないことがある。"
+  description = "プロジェクト全体で 1 日に AI 関数が使える入力トークン数の上限。0 にすると AI 関数を使えなくなる。null にすると設定しない (Google のデフォルトの 2,000 億トークンのまま)。一度 apply した後に null にしても、値は元に戻らない (README の「上限を外すには」を参照)。数百万トークンより小さい値は、正確には効かないことがある。"
   type        = number
   default     = 0
 
@@ -70,7 +70,7 @@ variable "ai_input_tokens_per_day" {
 }
 
 variable "ai_output_tokens_per_day" {
-  description = "プロジェクト全体で 1 日に AI 関数が使える出力トークン数 (思考トークンを含む) の上限。0 にすると AI 関数を使えなくなる。null にすると設定しない (Google のデフォルトの 200 億トークンのまま)。数百万トークンより小さい値は、正確には効かないことがある。"
+  description = "プロジェクト全体で 1 日に AI 関数が使える出力トークン数 (思考トークンを含む) の上限。0 にすると AI 関数を使えなくなる。null にすると設定しない (Google のデフォルトの 200 億トークンのまま)。一度 apply した後に null にしても、値は元に戻らない (README の「上限を外すには」を参照)。数百万トークンより小さい値は、正確には効かないことがある。"
   type        = number
   default     = 0
 
@@ -81,7 +81,7 @@ variable "ai_output_tokens_per_day" {
 }
 
 variable "ai_input_tokens_per_user_per_day" {
-  description = "ユーザーごとに 1 日に AI 関数が使える入力トークン数の上限。null のときは設定しない (プロジェクト全体の上限だけがかかる)。"
+  description = "ユーザーごとに 1 日に AI 関数が使える入力トークン数の上限。null のときは設定しない (プロジェクト全体の上限だけがかかる)。一度 apply した後に null にしても、値は元に戻らない (README の「上限を外すには」を参照)。"
   type        = number
   default     = null
 
@@ -92,7 +92,7 @@ variable "ai_input_tokens_per_user_per_day" {
 }
 
 variable "ai_output_tokens_per_user_per_day" {
-  description = "ユーザーごとに 1 日に AI 関数が使える出力トークン数 (思考トークンを含む) の上限。null のときは設定しない (プロジェクト全体の上限だけがかかる)。"
+  description = "ユーザーごとに 1 日に AI 関数が使える出力トークン数 (思考トークンを含む) の上限。null のときは設定しない (プロジェクト全体の上限だけがかかる)。一度 apply した後に null にしても、値は元に戻らない (README の「上限を外すには」を参照)。"
   type        = number
   default     = null
 
