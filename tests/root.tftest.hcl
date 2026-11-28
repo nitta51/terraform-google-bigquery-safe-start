@@ -4,9 +4,9 @@ mock_provider "google" {
   # data.google_project の number はモックだとランダムな文字列になるので固定する
   override_data {
     target = data.google_project.this
+    # project_id は設定ファイルの値が使われる (OpenTofu では設定値の上書きはエラーになる)
     values = {
-      project_id = "bq-safe-start-test"
-      number     = "123456789012"
+      number = "123456789012"
     }
   }
 }
