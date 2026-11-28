@@ -1,13 +1,14 @@
 # ルートモジュールのテスト。モックプロバイダを使うので、GCP の認証情報は不要。
 
-mock_provider "google" {
-  # data.google_project の number はモックだとランダムな文字列になるので固定する
-  override_data {
-    target = data.google_project.this
-    # project_id は設定ファイルの値が使われる (OpenTofu では設定値の上書きはエラーになる)
-    values = {
-      number = "123456789012"
-    }
+mock_provider "google" {}
+
+# data.google_project の number はモックだとランダムな文字列になるので固定する。
+# project_id は設定ファイルの値が使われる (OpenTofu では設定値の上書きはエラーになる)。
+# OpenTofu 1.8 は mock_provider の中の override_data に対応していないので、ファイルの直下に書く。
+override_data {
+  target = data.google_project.this
+  values = {
+    number = "123456789012"
   }
 }
 
