@@ -59,7 +59,7 @@ which is set by your administrator.
 
 ### 1. プロジェクトを作る
 
-プロジェクトは、Terraform を使わずに gcloud で作ります (理由は [docs/DECISIONS.md](docs/DECISIONS.md) を参照)。
+プロジェクトは、Terraform を使わずに gcloud で作ります。
 
 ```bash
 P=my-bq-project-12345          # プロジェクト ID (世界中で一意。6〜30 文字の英小文字・数字・ハイフン)
@@ -288,8 +288,6 @@ terraform init -backend=false && terraform test
 # quickstart の構文チェック
 (cd examples/quickstart && terraform init -backend=false && terraform validate)
 ```
-
-設計で判断したことと、その理由は [docs/DECISIONS.md](docs/DECISIONS.md) にまとめています。
 
 ## ライセンス
 
