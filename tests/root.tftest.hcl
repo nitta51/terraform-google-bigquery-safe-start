@@ -62,6 +62,72 @@ run "defaults" {
   }
 }
 
+run "ai_tokens_default" {
+  command = plan
+
+  assert {
+    condition     = toset(keys(google_cloud_quotas_quota_preference.ai_tokens)) == toset(["GenAiInputTokensPerDay", "GenAiOutputTokensPerDay"])
+    error_message = "デフォルトではプロジェクト全体の入力と出力のトークンのクォータだけを作るはず"
+  }
+
+  assert {
+    condition = alltrue([
+      for q in google_cloud_quotas_quota_preference.ai_tokens : q.quota_config[0].preferred_value == "0"
+    ])
+    error_message = "AI 関数のトークンのクォータはデフォルトで 0 (使えない) のはず"
+  }
+}
+
+run "ai_tokens_custom" {
+  command = plan
+
+  variables {
+    ai_input_tokens_per_day           = 10000000
+    ai_output_tokens_per_day          = 1000000
+    ai_input_tokens_per_user_per_day  = 5000000
+    ai_output_tokens_per_user_per_day = null
+  }
+
+  assert {
+    condition     = length(google_cloud_quotas_quota_preference.ai_tokens) == 3
+    error_message = "null のユーザーごとの出力のクォータは作らないはず"
+  }
+
+  assert {
+    condition     = google_cloud_quotas_quota_preference.ai_tokens["GenAiInputTokensPerDay"].quota_config[0].preferred_value == "10000000"
+    error_message = "入力のトークン数がそのまま設定されるはず (単位の換算はしない)"
+  }
+
+  assert {
+    condition     = google_cloud_quotas_quota_preference.ai_tokens["GenAiInputTokensPerUserPerDay"].quota_id == "GenAiInputTokensPerUserPerDay"
+    error_message = "ユーザーごとの入力のクォータの quota_id が違う"
+  }
+}
+
+run "ai_tokens_unmanaged" {
+  command = plan
+
+  variables {
+    ai_input_tokens_per_day  = null
+    ai_output_tokens_per_day = null
+  }
+
+  assert {
+    condition     = length(google_cloud_quotas_quota_preference.ai_tokens) == 0
+    error_message = "すべて null のときは AI 関数のクォータを設定しないはず"
+  }
+}
+
+run "rejects_negative_ai_tokens" {
+  command = plan
+
+  variables {
+    ai_output_tokens_per_day = -1
+  }
+
+  expect_failures = [var.ai_output_tokens_per_day]
+}
+
 run "custom_quota" {
   command = plan
 

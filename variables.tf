@@ -52,6 +52,57 @@ variable "query_usage_per_user_per_day_gib" {
 }
 
 #------------------------------------------------------------------------------
+# AI 関数のトークンのクォータ (AI.GENERATE、AI.IF、AI.CLASSIFY などの Gemini の呼び出し)
+#
+# AI 関数の料金は Vertex AI がトークン数に応じて課金するもので、上のクエリ量のクォータでは止まらない。
+# デフォルトは 0 (AI 関数を使えない) にしている。使うときは値を上げること (README を参照)。
+#------------------------------------------------------------------------------
+
+variable "ai_input_tokens_per_day" {
+  description = "プロジェクト全体で 1 日に AI 関数が使える入力トークン数の上限。0 にすると AI 関数を使えなくなる。null にすると設定しない (Google のデフォルトの 2,000 億トークンのまま)。数百万トークンより小さい値は、正確には効かないことがある。"
+  type        = number
+  default     = 0
+
+  validation {
+    condition     = var.ai_input_tokens_per_day == null ? true : var.ai_input_tokens_per_day >= 0 && floor(var.ai_input_tokens_per_day) == var.ai_input_tokens_per_day
+    error_message = "ai_input_tokens_per_day は 0 以上の整数か、null を指定してください。"
+  }
+}
+
+variable "ai_output_tokens_per_day" {
+  description = "プロジェクト全体で 1 日に AI 関数が使える出力トークン数 (思考トークンを含む) の上限。0 にすると AI 関数を使えなくなる。null にすると設定しない (Google のデフォルトの 200 億トークンのまま)。数百万トークンより小さい値は、正確には効かないことがある。"
+  type        = number
+  default     = 0
+
+  validation {
+    condition     = var.ai_output_tokens_per_day == null ? true : var.ai_output_tokens_per_day >= 0 && floor(var.ai_output_tokens_per_day) == var.ai_output_tokens_per_day
+    error_message = "ai_output_tokens_per_day は 0 以上の整数か、null を指定してください。"
+  }
+}
+
+variable "ai_input_tokens_per_user_per_day" {
+  description = "ユーザーごとに 1 日に AI 関数が使える入力トークン数の上限。null のときは設定しない (プロジェクト全体の上限だけがかかる)。"
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.ai_input_tokens_per_user_per_day == null ? true : var.ai_input_tokens_per_user_per_day >= 0 && floor(var.ai_input_tokens_per_user_per_day) == var.ai_input_tokens_per_user_per_day
+    error_message = "ai_input_tokens_per_user_per_day は 0 以上の整数か、null を指定してください。"
+  }
+}
+
+variable "ai_output_tokens_per_user_per_day" {
+  description = "ユーザーごとに 1 日に AI 関数が使える出力トークン数 (思考トークンを含む) の上限。null のときは設定しない (プロジェクト全体の上限だけがかかる)。"
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.ai_output_tokens_per_user_per_day == null ? true : var.ai_output_tokens_per_user_per_day >= 0 && floor(var.ai_output_tokens_per_user_per_day) == var.ai_output_tokens_per_user_per_day
+    error_message = "ai_output_tokens_per_user_per_day は 0 以上の整数か、null を指定してください。"
+  }
+}
+
+#------------------------------------------------------------------------------
 # 予算アラート
 #------------------------------------------------------------------------------
 

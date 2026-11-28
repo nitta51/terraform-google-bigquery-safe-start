@@ -18,6 +18,10 @@ module "bigquery_safe_start" {
   # query_usage_per_day_gib          = 30
   # query_usage_per_user_per_day_gib = 30
 
+  # AI 関数 (AI.GENERATE など) のトークンの上限。デフォルトは 0 (使えない)。使うときは README を参照
+  # ai_input_tokens_per_day  = 1200000 # デフォルトのモデルで最悪でも約 $20 / 月
+  # ai_output_tokens_per_day = 120000
+
   # bigquery_users = ["user:teammate@example.com"]
 }
 

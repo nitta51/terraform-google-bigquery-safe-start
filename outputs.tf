@@ -20,6 +20,11 @@ output "query_usage_per_user_per_day_gib" {
   value       = var.query_usage_per_user_per_day_gib
 }
 
+output "ai_token_quotas" {
+  description = "AI 関数のトークンのクォータ (quota_id => 1 日あたりのトークン数)。設定していないものは含まない。"
+  value       = local.ai_token_quotas
+}
+
 output "budget_name" {
   description = "作成した予算のリソース名。"
   value       = google_billing_budget.this.name

@@ -9,6 +9,16 @@ locals {
     "cloudquotas.googleapis.com",    # クォータの設定に必要
   ]
 
+  # AI 関数のトークンのクォータ。null のものは設定しない
+  ai_token_quotas = {
+    for quota_id, value in {
+      GenAiInputTokensPerDay         = var.ai_input_tokens_per_day
+      GenAiOutputTokensPerDay        = var.ai_output_tokens_per_day
+      GenAiInputTokensPerUserPerDay  = var.ai_input_tokens_per_user_per_day
+      GenAiOutputTokensPerUserPerDay = var.ai_output_tokens_per_user_per_day
+    } : quota_id => value if value != null
+  }
+
   bigquery_user_roles = [
     "roles/bigquery.jobUser",
     "roles/bigquery.dataViewer",
@@ -75,6 +85,33 @@ resource "google_cloud_quotas_quota_preference" "query_usage_per_user_per_day" {
     preferred_value = var.query_usage_per_user_per_day_gib * local.mib_per_gib
   }
 
+  ignore_safety_checks = "QUOTA_DECREASE_BELOW_USAGE,QUOTA_DECREASE_PERCENTAGE_TOO_HIGH"
+  justification        = "Cost guardrail managed by bigquery-safe-start"
+
+  depends_on = [google_project_service.this]
+}
+
+#------------------------------------------------------------------------------
+# AI 関数のトークンのクォータ
+#
+# AI.GENERATE、AI.IF、AI.CLASSIFY など、Gemini を呼び出す関数のトークン数の上限。
+# 料金は Vertex AI がトークン数に応じて課金する。クエリ量のクォータとは別に設定が必要。
+# 埋め込みの生成 (AI.EMBED など) はこのクォータの対象外。
+#------------------------------------------------------------------------------
+
+resource "google_cloud_quotas_quota_preference" "ai_tokens" {
+  for_each = local.ai_token_quotas
+
+  parent   = "projects/${data.google_project.this.project_id}"
+  name     = "bigquery_googleapis_com-${each.key}"
+  service  = "bigquery.googleapis.com"
+  quota_id = each.key
+
+  quota_config {
+    preferred_value = each.value
+  }
+
+  # デフォルト (入力 2,000 億、出力 200 億トークン) から大幅に下げるため、減少幅のチェックを無視する
   ignore_safety_checks = "QUOTA_DECREASE_BELOW_USAGE,QUOTA_DECREASE_PERCENTAGE_TOO_HIGH"
   justification        = "Cost guardrail managed by bigquery-safe-start"
 
